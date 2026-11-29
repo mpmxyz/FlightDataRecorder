@@ -10,7 +10,7 @@ A `Record` is a set of data where keys are associated with values.
 |Name|`string`||reserved|
 |Active|`bool`||reserved,TODO: used for locking/highlight/selection/garbage collection?|
 |Tag|`string`||reserved|
-|OrderOffset|`long`|Read/Write|used to define order among records if necessary for an application; the Flight Data Recorder uses [`LogTime`](../../Values/LogTime.md), a bit-converted `double` timestamp to ensure time-consistent order|
+|OrderOffset|`long`|Read/Write|used to define order among records if necessary for an application; the Flight Data Recorder uses [`EventTime`](../../Sources/Values/EventTime.md), a bit-converted `double` timestamp to ensure time-consistent order|
 
 
 ### Space: "Record"

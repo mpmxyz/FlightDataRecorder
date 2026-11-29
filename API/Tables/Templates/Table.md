@@ -21,7 +21,7 @@ For this reason each record is independent and contains its own data dictionarie
 |Name|`string`||reserved|
 |Active|`bool`||reserved|
 |Tag|`string`||reserved|
-|OrderOffset|`long`|reserved|
+|OrderOffset|`long`||reserved|
 
 TODO: check which properties should be up to the user (i.e. to give logs a name within the inventory)
 
@@ -29,6 +29,7 @@ TODO: check which properties should be up to the user (i.e. to give logs a name 
 
 |Name|Type|Access|Description|
 |-|-|-|-|
-|Records|`Slot`|Read only|contains instances of [`Record`](Record.md) that each represent a log event|
+|Records|`Slot`|Read only|contains instances of [`Record`](../../Records/Templates/Record.md) that each represent a log event|
+|Metadata|`Slot`|Read only|a single [`Record`](../../Records/Templates/Record.md) that may only be edited by the authority user (TODO: `World/AuthorityUser ?? HostUser`?), used to store application-specific data about the table (i.e. information mapping columns to bones)|
 
-TODO: metadata to store bones, snapshots of objects etc.
+

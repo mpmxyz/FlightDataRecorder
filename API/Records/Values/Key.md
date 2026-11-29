@@ -6,8 +6,8 @@ never `null`, defines a property within a record
 
 |`Key`|Associated Value Type|Description|
 |-|-|-|
-|Source|`Slot`|[`EventSource`](../../Logging/Templates/EventSource.md)||
-|EventType|`string`|[`EventType`](../../Logging/Values/EventType.md)||
+|Source|`Slot`|[`EventSource`](../../Sources/Templates/EventSource.md)||
+|EventType|`string`|[`EventType`](../../Sources/Values/EventType.md)||
 |User|`User`||
 |User.ID|`string`||
 |User.Name|`string`||
@@ -15,6 +15,11 @@ never `null`, defines a property within a record
 |Level|`string`|[`Level`](../../Logging/Values/Level.md)||
 |UTC|`DateTime`||
 |T|`double`||
+
+TODO: create a section for known metadata keys
+- known columns (order, names, data sources, ???)
+- bones
+- known data sources (for writing back)
 
 ### Other values
 

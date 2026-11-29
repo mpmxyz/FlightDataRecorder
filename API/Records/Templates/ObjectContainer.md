@@ -13,7 +13,7 @@ contains a single value of arbitrary type
 
 ### Dynamic Impulses
 
-|Tag|Type|Description|
-|-|-|-|
-|WriteValue|`object` (sync)|stores the given value, updates `Text` and `Type` dictionaries of parent|
-|ReadValue|`Slot` (sync)|responds with `sync "ReadValue.OnRead"(object)` targeted at the given `Slot` with the stored value|
+|(A)Sync|Tag|Type|Description|
+|-|-|-|-|
+|sync|WriteValue|`object`|stores the given value, updates `Text` and `Type` dictionaries of parent|
+|sync|ReadValue|`Slot` (`sync "ReadValue.OnRead"(object)`)|sends the stored value to the provided impulse receiver|

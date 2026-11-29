@@ -14,8 +14,8 @@
 
 ### Dynamic Impulses
 
-|Tag|Type|Description|
-|-|-|-|
-|WriteValue|`object` (sync)|stores the given value for the currently set `Record:Slot`and `Key:string`|
-|ReadValue|`Slot` (sync)|responds with `sync "ReadValue.OnRead"(object)` targeted at the given `Slot` with the stored value for the currently set `Record:Slot`and `Key:string`|
-|AddRecordTo|`Slot` (sync)|creates a new [`Record`](Templates/Record.md) as a child of the given slot, also assigns `Record:Slot` with the new instance|
+|(A)Sync|Tag|Type|Description|
+|-|-|-|-|
+|sync|WriteValue|`object`|stores the given value for the currently set `Record:Slot`and `Key:string`|
+|sync|ReadValue|`Slot` (`sync "ReadValue.OnRead"(object)`)|sends the stored value for the currently set `Record:Slot`and `Key:string` to the given receiver|
+|sync|AddRecordTo|`Slot`|creates a new [`Record`](Templates/Record.md) as a child of the given slot, also assigns `Record:Slot` with the new instance|

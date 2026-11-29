@@ -1,6 +1,6 @@
 # `double`, bit-converted to `long`
 
-`LogTime` is a concept that will ensure that log entries recorded across multiple sessions or users are ordered chronologically.
+`EventTime` is a concept that will ensure that log entries recorded across multiple sessions or users are ordered chronologically.
 
 In principle it is just `UTCNow` converted to Unix milliseconds.
 `DoubleAsULong(ToUnixMilliseconds(UTCNow()))` could be used as the `OrderOffset` of records to sort them by creation time.
