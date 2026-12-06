@@ -1,60 +1,21 @@
-﻿using FlightDataRecorder.ProtoFluxHelpers;
+﻿using Elements.Core;
+
+using FlightDataRecorder.ProtoFluxHelpers;
 
 using FrooxEngine;
+using FrooxEngine.ProtoFlux;
+using FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes;
 using FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Actions;
 using FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.FrooxEngine.Slots;
 
+using Renderite.Shared;
+
 namespace FlightDataRecorder.Generators;
 internal class ReferenceHandler<T> : BaseHandler<T> where T : class, IWorldElement {
-    protected override ImpulseReceivers BuildProtoFlux(Slot protoFlux) {
-        var builder = new NodeBuilder(protoFlux);
+    private readonly OrderOffsetConverterGenerator<INodeObjectOutput<T>>? orderOffsetConverterGenerator;
 
-        var record = builder.DynamicObjectInput<Slot>("Record");
-        var values = builder.ReadDynamicObject<SyncRefDictionary<string, T>>(record.Value, "Values");
-        var key = builder.DynamicObjectInput<string>("Key");
-
-        var writeValue = builder.Node<DynamicImpulseReceiverWithObject<object>>((node) => {
-            builder.SetGlobalValue(node.Tag, "WriteValue");
-            var value = builder.ObjectCast<object, T>(node.Value);
-            //TODO: check type first
-            node.OnTriggered.Target = builder.SetReferenceWithObjectKey(
-                values.Value,
-                key.Value,
-                value,
-                onFail: builder.If(
-                    values.FoundValue,
-                    onFalse: builder.If(
-                        builder.ElementExists(record.Value),
-                        onTrue: builder.Node<DuplicateSlot>((node) => {
-                            node.Template.Target = builder.DynamicObjectInput<Slot>("Handler/Template").Value;
-                            node.OverrideParent.Target = record.Value;
-                            node.Next.Target = builder.SetReferenceWithObjectKey(
-                                values.Value,
-                                key.Value,
-                                value,
-                                onFail: builder.OnError("Failed to write")
-                            );
-                        }),
-                        onFalse: builder.OnError("Handler.WriteValue: invalid/missing Record")
-                    )
-                )
-            );
-        });
-
-        var readValue = builder.Node<DynamicImpulseReceiverWithObject<Slot>>((receiver) => {
-            builder.SetGlobalValue(receiver.Tag, "ReadValue");
-            receiver.OnTriggered.Target = builder.If(
-                builder.ContainsObjectKey(values.Value, key.Value),
-                onTrue: builder.Node<DynamicImpulseTriggerWithObject<object>>((trigger) => {
-                    trigger.Tag.Target = builder.ObjectInput("ReadValue.OnRead");
-                    trigger.TargetHierarchy.Target = receiver.Value;
-                    var value = builder.GetReferenceWithObjectKey(values.Value, key.Value);
-                    trigger.Value.Target = builder.ObjectCast<T, object>(value);
-                    //TODO: OnError when there is no receiver
-                }));
-        });
-
-        return new ImpulseReceivers(readValue.Slot, writeValue.Slot);
+    internal ReferenceHandler(OrderOffsetConverterGenerator<INodeObjectOutput<T>>? orderOffsetConverterGenerator = null) {
+        this.orderOffsetConverterGenerator = orderOffsetConverterGenerator;
     }
 
     protected override Slot BuildTemplate(Slot templates) {
@@ -65,5 +26,52 @@ internal class ReferenceHandler<T> : BaseHandler<T> where T : class, IWorldEleme
             variable.Reference.Target = dictionary.References;
         });
         return template;
+    }
+
+    protected override ISyncNodeOperation BuildReadValue(NodeBuilder builder, INodeObjectOutput<Slot> record, INodeObjectOutput<string> key, INodeObjectOutput<Slot> callback) {
+        var values = builder.ReadDynamicObject<SyncRefDictionary<string, T>>(record, "Values");
+        return builder.If(
+            builder.ContainsObjectKey(values.Value, key),
+            onTrue: builder.Node<DynamicImpulseTriggerWithObject<object>>((trigger) => {
+                trigger.Tag.Target = builder.ObjectInput("ReadValue.OnRead");
+                trigger.TargetHierarchy.Target = callback;
+                var value = builder.GetReferenceWithObjectKey(values.Value, key);
+                trigger.Value.Target = builder.ObjectCast<T, object>(value);
+                //TODO: OnError when there is no receiver
+            })
+        );
+    }
+
+
+    protected override WriteValueElements BuildWriteValueCore(NodeBuilder builder, INodeObjectOutput<Slot> record, INodeObjectOutput<string> key, INodeObjectOutput<object> value) {
+        var values = builder.ReadDynamicObject<SyncRefDictionary<string, T>>(record, "Values");
+        var typedValue = builder.ObjectCast<object, T>(value);
+
+        ISyncNodeOperation action = builder.SetReferenceWithObjectKey(
+            values.Value,
+            key,
+            typedValue,
+            onFail: builder.If(
+                values.FoundValue,
+                onFalse: builder.If(
+                    builder.ElementExists(record),
+                    onTrue: builder.Node<DuplicateSlot>((node) => {
+                        node.Template.Target = builder.DynamicObjectInput<Slot>("Handler/Template").Value;
+                        node.OverrideParent.Target = record;
+                        node.Next.Target = builder.SetReferenceWithObjectKey(
+                            values.Value,
+                            key,
+                            typedValue,
+                            onFail: builder.OnError("Failed to write")
+                        );
+                    }),
+                    onFalse: builder.OnError("Handler.WriteValue: invalid/missing Record")
+                )
+            )
+        );
+
+        var orderOffset = orderOffsetConverterGenerator?.Invoke(builder, typedValue) ?? builder.ValueInput(0L);
+        var isValidType = builder.Node<NotNull<T>>((notNull) => notNull.Instance.Target = typedValue);
+        return new(action, isValidType, orderOffset);
     }
 }

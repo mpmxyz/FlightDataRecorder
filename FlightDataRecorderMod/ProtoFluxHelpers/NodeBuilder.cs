@@ -10,6 +10,7 @@ using FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.FrooxEngine.Variables;
 namespace FlightDataRecorder.ProtoFluxHelpers;
 internal class NodeBuilder(Slot parent) {
     private readonly Slot parent = parent;
+    public Slot Parent => parent;
 
     internal T Node<T>(Action<T>? init) where T : ProtoFluxNode, new() {
         var nodeSlot = parent.AddSlot(typeof(T).Name);
@@ -29,9 +30,21 @@ internal class NodeBuilder(Slot parent) {
         });
     }
 
+    internal INodeValueOutput<T> ValueInput<T>(T value) where T : unmanaged {
+        return Node<ValueInput<T>>((node) => {
+            node.Value.Value = value;
+        });
+    }
+
     internal INodeObjectOutput<T> ObjectInput<T>(T value) {
         return Node<ValueObjectInput<T>>((node) => {
             node.Value.Value = value;
+        });
+    }
+
+    internal INodeObjectOutput<T> ReferenceInput<T>(T value) where T : class, IWorldElement {
+        return Node<RefObjectInput<T>>((node) => {
+            node.Target.Target = value;
         });
     }
 
@@ -62,7 +75,7 @@ internal class NodeBuilder(Slot parent) {
         });
     }
 
-    internal INodeValueOutput<bool> ContainsObjectKey<K, V>(NodeObjectOutput<SyncFieldDictionary<K, V>> dictionary, NodeObjectOutput<K> key) where V : IEquatable<V> {
+    internal INodeValueOutput<bool> ContainsObjectKey<K, V>(INodeObjectOutput<SyncFieldDictionary<K, V>> dictionary, INodeObjectOutput<K> key) where V : IEquatable<V> {
         return Node<ContainsObjectKey<SyncFieldDictionary<K, V>, K, V>>((node) => {
             node.Dictionary.Target = dictionary;
             node.Key.Target = key;
@@ -125,7 +138,7 @@ internal class NodeBuilder(Slot parent) {
         });
     }
 
-    internal INodeValueOutput<bool> ContainsObjectKey<K>(NodeObjectOutput<SyncTypeDictionary<K>> dictionary, NodeObjectOutput<K> key) {
+    internal INodeValueOutput<bool> ContainsObjectKey<K>(INodeObjectOutput<SyncTypeDictionary<K>> dictionary, INodeObjectOutput<K> key) {
         return Node<ContainsObjectKey<SyncTypeDictionary<K>, K, Type>>((node) => {
             node.Dictionary.Target = dictionary;
             node.Key.Target = key;
@@ -162,7 +175,7 @@ internal class NodeBuilder(Slot parent) {
 
 
 
-    internal INodeValueOutput<bool> ContainsObjectKey<K, V>(NodeObjectOutput<SyncRefDictionary<K, V>> dictionary, NodeObjectOutput<K> key) where V : class, IWorldElement {
+    internal INodeValueOutput<bool> ContainsObjectKey<K, V>(INodeObjectOutput<SyncRefDictionary<K, V>> dictionary, INodeObjectOutput<K> key) where V : class, IWorldElement {
         return Node<ContainsObjectKey<SyncRefDictionary<K, V>, K, V>>((node) => {
             node.Dictionary.Target = dictionary;
             node.Key.Target = key;
@@ -238,5 +251,17 @@ internal class NodeBuilder(Slot parent) {
         if (!proxyRef.Target.TrySetValue(value)) {
             throw new InvalidOperationException($"Failed to assign value {value} to proxy of type {typeof(T)}!");
         }
+    }
+
+    internal void FormatNodes() {
+        parent.World.RunInUpdates(3, () => {
+            var groups = parent.Children
+                .Select((child) => child.GetComponent<ProtoFluxNode>()?.Group)
+                .OfType<ProtoFluxNodeGroup>()
+                .ToHashSet();
+            foreach (var group in groups) {
+                new NodeFormatter(group).Apply();
+            }
+        });
     }
 }

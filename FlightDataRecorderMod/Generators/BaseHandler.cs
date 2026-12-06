@@ -4,6 +4,9 @@ using FlightDataRecorder.ProtoFluxHelpers;
 
 using FrooxEngine;
 using FrooxEngine.ProtoFlux;
+using FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes;
+using FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Actions;
+using FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.FrooxEngine.Slots;
 
 namespace FlightDataRecorder.Generators;
 internal abstract class BaseHandler<T> : IHandler {
@@ -29,33 +32,71 @@ internal abstract class BaseHandler<T> : IHandler {
         }
 
         var protoFlux = handlerSlot.AddSlot("ProtoFlux");
-        var impulseReceivers = BuildProtoFlux(protoFlux);
-        FormatProtoFlux(protoFlux);
-        protoFlux.AttachComponent<DynamicReferenceVariable<Slot>>(beforeAttach: (variable) => {
-            variable.VariableName.Value = "Handler/ReadValue";
-            variable.Reference.Target = impulseReceivers.ReadValue;
+        BuildProtoFluxMethod(protoFlux, "ReadValue", (builder) => {
+            return builder.Node<DynamicImpulseReceiverWithObject<Slot>>((receiver) => {
+                builder.SetGlobalValue(receiver.Tag, "ReadValue");
+                var record = builder.DynamicObjectInput<Slot>("Record").Value;
+                var key = builder.DynamicObjectInput<string>("Key").Value;
+                receiver.OnTriggered.Target = BuildReadValue(builder, record, key, receiver.Value);
+            }).Slot;
         });
-        protoFlux.AttachComponent<DynamicReferenceVariable<Slot>>(beforeAttach: (variable) => {
-            variable.VariableName.Value = "Handler/WriteValue";
-            variable.Reference.Target = impulseReceivers.WriteValue;
+        BuildProtoFluxMethod(protoFlux, "WriteValue", (builder) => {
+            return builder.Node<DynamicImpulseReceiverWithObject<object>>((receiver) => {
+                builder.SetGlobalValue(receiver.Tag, "WriteValue");
+                var record = builder.DynamicObjectInput<Slot>("Record").Value;
+                var key = builder.DynamicObjectInput<string>("Key").Value;
+                var elements = BuildWriteValueCore(builder, record, key, receiver.Value);
+                var action = InjectOrderOffsetAssignment(builder, elements.Action, record, key, elements.OrderOffset);
+                action = InjectTypeCheck(builder, action, elements.IsValidType);
+                receiver.OnTriggered.Target = action;
+            }).Slot;
         });
 
         return handlerSlot;
     }
 
-    protected abstract ImpulseReceivers BuildProtoFlux(Slot protoFlux);
+    protected abstract ISyncNodeOperation BuildReadValue(NodeBuilder builder, INodeObjectOutput<Slot> record, INodeObjectOutput<string> key, INodeObjectOutput<Slot> callback);
+    //TODO: build order offset and type check separately? (only up to 2 extra nodes in WriteValue as a side effect)
+    protected abstract WriteValueElements BuildWriteValueCore(NodeBuilder builder, INodeObjectOutput<Slot> record, INodeObjectOutput<string> key, INodeObjectOutput<object> value);
+    //protected abstract ISyncNodeOperation? BuildWriteString(NodeBuilder builder, INodeObjectOutput<string> value); TODO: add string parsing operation
     protected abstract Slot? BuildTemplate(Slot templates);
 
-    private void FormatProtoFlux(Slot protoFlux) {
-        protoFlux.World.RunInUpdates(3, () => {
-            var groups = protoFlux.Children
-                .Select((child) => child.GetComponent<ProtoFluxNode>()?.Group)
-                .OfType<ProtoFluxNodeGroup>()
-                .ToHashSet();
-            FlightDataRecorder.Warn($"groups.Count={groups.Count}");
-            foreach (var group in groups) {
-                new NodeFormatter(group).Apply();
-            }
+    protected static void BuildProtoFluxMethod(Slot protoFluxParent, string name, Func<NodeBuilder, Slot> builderMethod) {
+        var slot = protoFluxParent.AddSlot(name);
+        var nodeBuilder = new NodeBuilder(slot);
+        var receiverSlot = builderMethod(nodeBuilder);
+        nodeBuilder.FormatNodes();
+        protoFluxParent.AttachComponent<DynamicReferenceVariable<Slot>>(beforeAttach: (variable) => {
+            variable.VariableName.Value = $"Handler/{name}";
+            variable.Reference.Target = receiverSlot;
         });
+    }
+    protected static ISyncNodeOperation InjectOrderOffsetAssignment(NodeBuilder builder, ISyncNodeOperation? action, INodeObjectOutput<Slot> record, INodeObjectOutput<string> key, INodeValueOutput<long> orderOffset) {
+        var isKeyOrderBy = builder.Node<ObjectEquals<string>>((equals) => {
+            equals.A.Target = key;
+            equals.B.Target = builder.ObjectInput("OrderBy");
+        });
+        var setSlotOrderOffset = builder.Node<SetSlotOrderOffset>((setOrderOffset) => {
+            setOrderOffset.Instance.Target = record;
+            setOrderOffset.OrderOffset.Target = orderOffset;
+        });
+        action = builder.If(
+            isKeyOrderBy,
+            onTrue: (action != null) ? builder.Node<Sequence>((sequence) => {
+                sequence.Calls.Clear(); //Does Seqeuence start with two empty outputs?
+                sequence.Calls.Add().Target = action;
+                sequence.Calls.Add().Target = setSlotOrderOffset;
+            }) : setSlotOrderOffset,
+            onFalse: action
+        );
+        return action;
+    }
+
+    protected static ISyncNodeOperation InjectTypeCheck(NodeBuilder builder, ISyncNodeOperation action, INodeValueOutput<bool> isValidType) {
+        return builder.If(
+            isValidType,
+            onTrue: action,
+            onFalse: builder.OnError("Handler.WriteValue: invalid type of value")
+        );
     }
 }
