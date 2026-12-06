@@ -20,8 +20,9 @@ A `Record` is a set of data where keys are associated with values.
 |Values|`SyncFieldDictionary<string,string>`|Read only, Collection: Read/Write|[`Key`](../Values/Key.md) -> Value.ToString()|
 |Types|`SyncTypeDictionary<string>`|Read only, Collection: Read/Write|[`Key`](../Values/Key.md) -> Value.GetType()|
 |Data.Variants|`SyncFieldDictionary<string,string>`|Read only, Collection: Read/Write|[`Key`](../Values/Key.md) -> [`Data.Variant`](../Values/Data.Variant.md), identifies how a value is read/written|
+|OrderOffset|`IField<long>`|Read only, field written by API only|reference to the slot's property `OrderOffset:long`|
 
-**When a value is added or modified all these dictionaries _must_ be written to.**
+**When a value is added or modified all dictionaries _must_ be written to.**
 
 Support for more types can be added by adding instances of [`RecordData`](RecordData.md) as children. (best done with `ParentOverride` during duplication so variables are linked instantly)
 

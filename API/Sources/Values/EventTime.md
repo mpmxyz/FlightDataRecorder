@@ -20,5 +20,5 @@ OnStart(HostOnly=true) -> WorldToUTCOffset := ToUnixMilliseconds(UTCNow()) / 100
 ```
 
 The value does not change within an update cycle.
-Order of record slots is maintained by the implicit default order by `RefID`.
+Order of record slots within an update is maintained by the implicit default order by `RefID`.
 (see https://wiki.resonite.com/Slot#Hierarchy)

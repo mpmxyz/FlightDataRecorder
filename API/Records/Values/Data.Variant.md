@@ -2,6 +2,8 @@
 
 never null, identifies how and what kind of data is stored
 
+TODO: create handlers for (synced/local) dynamic variables?
+
 ### Known values
 
 |Value|Description|

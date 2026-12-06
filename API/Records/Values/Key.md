@@ -1,6 +1,6 @@
 # `string`
 
-never `null`, defines a property within a record
+never `null`, defines a property within a [`Record`](../Templates/Record.md)
 
 ### Known values
 
@@ -14,13 +14,14 @@ never `null`, defines a property within a record
 |Message|`string` or `object`||
 |Level|`string`|[`Level`](../../Logging/Values/Level.md)||
 |UTC|`DateTime`||
-|T|`double`||
+|WorldTime|`double`||
+|EventTime|`double`|[`EventTime`](../../Sources/Values/EventTime.md)|
+|OrderOffset|see [next section](#orderoffset)|implicitly applied to the record slot's order offset on write|
 
-TODO: create a section for known metadata keys
-- known columns (order, names, data sources, ???)
-- bones
-- known data sources (for writing back)
+### OrderOffset
+When writing the key `OrderOffset` the implementation is expected to additionally convert and apply the value as an order offset of the [`Record`](../Templates/Record.md) slot.
+It is not required to have a defined order between values of different types.
 
 ### Other values
 
-should be unique (i.e. UUIDs)
+should be generated in a way that  (i.e. UUIDs)
