@@ -109,7 +109,6 @@ internal class NodeFormatter(ProtoFluxNodeGroup group) {
         var random = Random.Shared;
         var allNodes = group.Nodes.ToArray();
         foreach (var node in allNodes) {
-            FlightDataRecorder.Debug($"node={node.ReferenceID}/{node.Name}");
             var metadata = NodeMetadataHelper.GetMetadata(node.NodeType);
             var leftConnectors = node.NodeOperationCount + node.NodeOperationLists.Sum(it => it.Count) + node.NodeInputCount + node.NodeInputLists.Sum(it => it.Count);
             var rightConnectors = node.NodeImpulseCount + node.NodeImpulseLists.Sum(it => it.Count) + node.NodeOutputCount + node.NodeOutputLists.Sum(it => it.Count);
@@ -121,7 +120,6 @@ internal class NodeFormatter(ProtoFluxNodeGroup group) {
             var nodeHeight = (connectorHeight + referenceHeight + fixedHeight) / 1000f + buffer;
             verticalSizes[node] = nodeHeight;
             verticalPositions[node] = random.NextSingle();
-            FlightDataRecorder.Debug($"node={node.ReferenceID}/{node.Name}, node.position={verticalPositions[node]}, nodeHeight={nodeHeight}");
         }
         float wireSize = ProtoFluxNodeVisual.ELEMENT_HEIGHT / 1000f;
 
@@ -131,7 +129,6 @@ internal class NodeFormatter(ProtoFluxNodeGroup group) {
             var connectionPullCoefficient = MathF.Exp(-i * 0.01f);
             var columnSpacingPushCoefficient = MathF.Min(MathF.Exp(-i * 0.007f), MathF.Exp(i * 0.1f-10f));
             var wireSpacingPushCoefficient = MathF.Min(MathF.Exp(-i * 0.007f), MathF.Exp(i * 0.1f-10f));
-            FlightDataRecorder.Debug($"columnSpacingPushCoefficient={columnSpacingPushCoefficient}, connectionPullCoefficient={connectionPullCoefficient}");
             foreach (var node in allNodes) {
                 int nodeColumn = columnIndices[node];
                 float nodePosition = verticalPositions[node];
@@ -139,20 +136,17 @@ internal class NodeFormatter(ProtoFluxNodeGroup group) {
                 if (nodesGroupedByColumn.TryGetValue(nodeColumn, out var nodes)) {
                     foreach(var otherNode in nodes) {
                         if (node != otherNode) {
-                            //TODO: push both if too close
                             float otherPosition = verticalPositions[otherNode];
                             float otherSize = verticalSizes[otherNode];
                             float nodeToOtherDiff = otherPosition - nodePosition;
-//                            FlightDataRecorder.Warn($"node={node.ReferenceID}/{node.Name}, node={otherNode.ReferenceID}/{otherNode.Name}, nodeToOtherDiff={nodeToOtherDiff}");
                             if (MathF.Abs(nodeToOtherDiff) < 0.001f) {
                                 //avoid very very rare case of both positions being equal
                                 nodeToOtherDiff = 0.001f;
                             }
                             float overlap = (nodeSize + otherSize) * 0.5f - MathF.Abs(nodeToOtherDiff);
-//                            FlightDataRecorder.Warn($"overlap={overlap}");
                             if (overlap > 0f) {
                                 float forceAtOther = overlap * MathF.Sign(nodeToOtherDiff) * columnSpacingPushCoefficient;
-//                                FlightDataRecorder.Warn($"forceAtOther={forceAtOther}");
+                                //push both if too close
                                 appliedForces[node] = appliedForces.GetValueOrDefault(node, 0f) - forceAtOther;
                                 appliedForces[otherNode] = appliedForces.GetValueOrDefault(otherNode, 0f) + forceAtOther;
                             }
@@ -165,11 +159,10 @@ internal class NodeFormatter(ProtoFluxNodeGroup group) {
                         float neighborPosition = verticalPositions[neighborNode];
                         float neighborSize = verticalSizes[neighborNode];
                         float nodeToNeighborDiff = neighborPosition - nodePosition;
-//                        FlightDataRecorder.Warn($"node={node.ReferenceID}/{node.Name}, node={neighborNode.ReferenceID}/{neighborNode.Name}, nodeToNeighborDiff={nodeToNeighborDiff}");
                         float distance = MathF.Abs(nodeToNeighborDiff);
                         if (distance > 0.0001f) {
                             float forceToNeighbor = MathF.Sqrt(distance) * MathF.Sign(nodeToNeighborDiff) * connectionPullCoefficient;
-//                            FlightDataRecorder.Warn($"forceToNeighbor={forceToNeighbor}");
+                            //try to position connected nodes at the same height
                             appliedForces[node] = appliedForces.GetValueOrDefault(node, 0f) + forceToNeighbor;
                             appliedForces[neighborNode] = appliedForces.GetValueOrDefault(neighborNode, 0f) - forceToNeighbor;
                         }
@@ -188,10 +181,9 @@ internal class NodeFormatter(ProtoFluxNodeGroup group) {
                                         blendToBetweenDiff = 0.001f;
                                     }
                                     float overlap = (wireSize + betweenSize) * 0.5f - MathF.Abs(blendToBetweenDiff);
-                                    //                            FlightDataRecorder.Warn($"overlap={overlap}");
                                     if (overlap > 0f) {
                                         float forceAtBetween = overlap * MathF.Sign(blendToBetweenDiff) * wireSpacingPushCoefficient;
-                                        //                                FlightDataRecorder.Warn($"forceAtBetween={forceAtBetween}");
+                                        //try to distance nodes and connections
                                         appliedForces[node] = appliedForces.GetValueOrDefault(node, 0f) - forceAtBetween* (1f - lerp);
                                         appliedForces[neighborNode] = appliedForces.GetValueOrDefault(neighborNode, 0f) - forceAtBetween * lerp;
                                         appliedForces[betweenNode] = appliedForces.GetValueOrDefault(betweenNode, 0f) + forceAtBetween;
@@ -206,7 +198,7 @@ internal class NodeFormatter(ProtoFluxNodeGroup group) {
                 verticalPositions[node] += force;
             }
         }
-        //TODO: recenter
+        //forces have a sum of 0 -> recentering not needed
     }
 
     private void ApplyPositions() {

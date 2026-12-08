@@ -29,17 +29,11 @@ internal class ObjectHandler<T> : BaseHandler<T> where T : class, IEquatable<T> 
         return template;
     }
 
-    protected override ISyncNodeOperation BuildReadValue(NodeBuilder builder, INodeObjectOutput<Slot> record, INodeObjectOutput<string> key, INodeObjectOutput<Slot> callback) {
+    protected override ReadValueElements BuildReadValueCore(NodeBuilder builder, INodeObjectOutput<Slot> record, INodeObjectOutput<string> key, INodeObjectOutput<Slot> callback) {
         var values = builder.ReadDynamicObject<SyncFieldDictionary<string, T>>(record, "Values");
-        return builder.If(
-            builder.ContainsObjectKey(values.Value, key),
-            onTrue: builder.Node<DynamicImpulseTriggerWithObject<object>>((trigger) => {
-                trigger.Tag.Target = builder.ObjectInput("ReadValue.OnRead");
-                trigger.TargetHierarchy.Target = callback;
-                var value = builder.GetObjectWithObjectKey(values.Value, key);
-                trigger.Value.Target = builder.ObjectCast<T, object>(value);
-                //TODO: OnError when there is no receiver
-            })
+        return new(
+            null, builder.ContainsObjectKey(values.Value, key),
+            builder.ObjectCast<T, object>(builder.GetObjectWithObjectKey(values.Value, key))
         );
     }
 

@@ -14,7 +14,6 @@ internal class NodeBuilder(Slot parent) {
 
     internal T Node<T>(Action<T>? init) where T : ProtoFluxNode, new() {
         var nodeSlot = parent.AddSlot(typeof(T).Name);
-        //TODO: positioning
 #pragma warning disable CS8604 // Possible null reference argument.
         return nodeSlot.AttachComponent(beforeAttach: init);
 #pragma warning restore CS8604 // Possible null reference argument.

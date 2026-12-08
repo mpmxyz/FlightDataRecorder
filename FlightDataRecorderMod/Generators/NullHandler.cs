@@ -12,13 +12,9 @@ internal class NullHandler : BaseHandler<object> {
     protected override Slot? BuildTemplate(Slot templates) {
         return null;
     }
-    protected override ISyncNodeOperation BuildReadValue(NodeBuilder builder, INodeObjectOutput<Slot> record, INodeObjectOutput<string> key, INodeObjectOutput<Slot> callback) {
-        return builder.Node<DynamicImpulseTriggerWithObject<object>>((trigger) => {
-            trigger.Tag.Target = builder.ObjectInput("ReadValue.OnRead");
-            trigger.TargetHierarchy.Target = callback;
-            //no input value -> sends null
-            //TODO: OnError when there is no receiver
-        });
+    protected override ReadValueElements BuildReadValueCore(NodeBuilder builder, INodeObjectOutput<Slot> record, INodeObjectOutput<string> key, INodeObjectOutput<Slot> callback) {
+        //no input value -> sends null
+        return new(null, null, null);
     }
 
     protected override WriteValueElements BuildWriteValueCore(NodeBuilder builder, INodeObjectOutput<Slot> record, INodeObjectOutput<string> key, INodeObjectOutput<object> value) {
