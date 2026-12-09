@@ -35,15 +35,25 @@ internal class NodeBuilder(Slot parent) {
         });
     }
 
-    internal INodeObjectOutput<T> ObjectInput<T>(T value) {
+    internal INodeObjectOutput<T> ObjectInput<T>(T? value) {
         return Node<ValueObjectInput<T>>((node) => {
+#pragma warning disable CS8601 // Possible null reference assignment.
             node.Value.Value = value;
+#pragma warning restore CS8601 // Possible null reference assignment.
         });
     }
 
     internal INodeObjectOutput<T> ReferenceInput<T>(T value) where T : class, IWorldElement {
         return Node<RefObjectInput<T>>((node) => {
             node.Target.Target = value;
+        });
+    }
+
+    internal INodeObjectOutput<Type> TypeInput(Type? value) {
+        return Node<TypeObjectInput>((node) => {
+#pragma warning disable CS8601 // Possible null reference assignment.
+            node.Type.Value = value;
+#pragma warning restore CS8601 // Possible null reference assignment.
         });
     }
 

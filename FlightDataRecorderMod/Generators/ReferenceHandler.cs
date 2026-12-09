@@ -1,6 +1,7 @@
 ﻿using Elements.Core;
 
 using FlightDataRecorder.ProtoFluxHelpers;
+using FlightDataRecorder.Tests;
 
 using FrooxEngine;
 using FrooxEngine.ProtoFlux;
@@ -67,5 +68,9 @@ internal class ReferenceHandler<T> : BaseHandler<T> where T : class, IWorldEleme
         var orderOffset = orderOffsetConverterGenerator?.Invoke(builder, typedValue) ?? builder.ValueInput(0L);
         var isValidType = builder.Node<NotNull<T>>((notNull) => notNull.Instance.Target = typedValue);
         return new(action, isValidType, orderOffset);
+    }
+
+    public override TestCase BuildTestCase(NodeBuilder builder) {
+        return new(builder.ObjectCast<Slot, object>(builder.ReferenceInput(builder.Parent)), ((long)(ulong)builder.Parent.ReferenceID) + long.MinValue);
     }
 }

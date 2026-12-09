@@ -1,9 +1,9 @@
 ﻿using FlightDataRecorder.ProtoFluxHelpers;
+using FlightDataRecorder.Tests;
 
 using FrooxEngine;
 using FrooxEngine.ProtoFlux;
 using FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes;
-using FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Actions;
 
 namespace FlightDataRecorder.Generators;
 internal class NullHandler : BaseHandler<object> {
@@ -21,5 +21,9 @@ internal class NullHandler : BaseHandler<object> {
         var isValidType = builder.Node<IsNull<object>>((isNull) => isNull.Instance.Target = value);
         var orderOffset = builder.ValueInput(long.MinValue);
         return new(null, isValidType, orderOffset);
+    }
+
+    public override TestCase BuildTestCase(NodeBuilder builder) {
+        return new(builder.ObjectCast<string, object>(builder.ObjectInput<string>(null)), 0);
     }
 }

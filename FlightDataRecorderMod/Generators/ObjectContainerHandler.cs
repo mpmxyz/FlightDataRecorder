@@ -1,4 +1,7 @@
-﻿using FlightDataRecorder.ProtoFluxHelpers;
+﻿using System.Globalization;
+
+using FlightDataRecorder.ProtoFluxHelpers;
+using FlightDataRecorder.Tests;
 
 using FrooxEngine;
 using FrooxEngine.ProtoFlux;
@@ -6,6 +9,7 @@ using FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes;
 using FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Actions;
 using FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.FrooxEngine.Slots;
 using FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Operators;
+using FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Utility;
 
 
 namespace FlightDataRecorder.Generators;
@@ -137,5 +141,9 @@ internal class ObjectContainerHandler : BaseHandler<object> {
         var isValidType = builder.ValueInput(true);
         var orderOffset = builder.ValueInput(0L);
         return new(action, isValidType, orderOffset);
+    }
+
+    public override TestCase BuildTestCase(NodeBuilder builder) {
+        return new(builder.ObjectCast<CultureInfo, object>(builder.Node<CurrentCulture>(null)), 0);
     }
 }

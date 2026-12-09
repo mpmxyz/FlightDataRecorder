@@ -127,7 +127,7 @@ internal class NodeFormatter(ProtoFluxNodeGroup group) {
         for (int i = 0; i < 1000; i++) {
             appliedForces.Clear();
             var connectionPullCoefficient = MathF.Exp(-i * 0.01f);
-            var columnSpacingPushCoefficient = MathF.Min(MathF.Exp(-i * 0.007f), MathF.Exp(i * 0.1f-10f));
+            var columnSpacingPushCoefficient = MathF.Min(MathF.Exp(-i * 0.007f), MathF.Exp(i * 0.1f-10f)) * 2;
             var wireSpacingPushCoefficient = MathF.Min(MathF.Exp(-i * 0.007f), MathF.Exp(i * 0.1f-10f));
             foreach (var node in allNodes) {
                 int nodeColumn = columnIndices[node];

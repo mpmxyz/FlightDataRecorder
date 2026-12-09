@@ -1,6 +1,7 @@
 ﻿using Elements.Core;
 
 using FlightDataRecorder.ProtoFluxHelpers;
+using FlightDataRecorder.Tests;
 
 using FrooxEngine;
 using FrooxEngine.ProtoFlux;
@@ -124,4 +125,6 @@ internal abstract class BaseHandler<T> : IHandler {
             onFalse: builder.OnError("Handler.WriteValue: invalid type of value")
         );
     }
+
+    public abstract TestCase BuildTestCase(NodeBuilder builder);
 }

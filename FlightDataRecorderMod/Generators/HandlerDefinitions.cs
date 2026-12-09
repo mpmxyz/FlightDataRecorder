@@ -28,133 +28,129 @@ internal class HandlerDefinitions {
             return RefIDToOrderOffset(builder, builder.Node<ReferenceID>((getRefID) => getRefID.Element.Target = value));
         }),
 
-        new ValueHandler<bool>((builder, value) => builder.Node<Cast_int_To_long>((toLong) => {
+        new ValueHandler<bool>(true, 1, (builder, value) => builder.Node<Cast_int_To_long>((toLong) => {
             toLong.Input.Target = builder.Node<ZeroOneInt>((asInt) => {
                 asInt.Boolean.Target = value;
             });
         })),
-        new ValueHandler<bool2>(),
-        new ValueHandler<bool3>(),
-        new ValueHandler<bool4>(),
+        new ValueHandler<bool2>(new(true, false), 0),
+        new ValueHandler<bool3>(new(true, false, true), 0),
+        new ValueHandler<bool4>(new(true, false, true, false), 0),
 
-        new ValueHandler<byte>((builder, value) => builder.Node<Cast_byte_To_long>((toLong) => {
+        new ValueHandler<byte>(1, 1, (builder, value) => builder.Node<Cast_byte_To_long>((toLong) => {
             toLong.Input.Target = value;
         })),
-        new ValueHandler<byte2>(),
-        new ValueHandler<byte3>(),
-        new ValueHandler<byte4>(),
+        new ValueHandler<byte2>(new(1, 2), 0),
+        new ValueHandler<byte3>(new(1, 2, 3), 0),
+        new ValueHandler<byte4>(new(1, 2, 3, 4), 0),
 
-        new ValueHandler<sbyte>((builder, value) => builder.Node<Cast_sbyte_To_long>((toLong) => {
+        new ValueHandler<sbyte>(2, 2, (builder, value) => builder.Node<Cast_sbyte_To_long>((toLong) => {
             toLong.Input.Target = value;
         })),
-        new ValueHandler<sbyte2>(),
-        new ValueHandler<sbyte3>(),
-        new ValueHandler<sbyte4>(),
+        new ValueHandler<sbyte2>(new(2, 3), 0),
+        new ValueHandler<sbyte3>(new(2, 3, 4), 0),
+        new ValueHandler<sbyte4>(new(2, 3, 4, 5), 0),
 
-        new ValueHandler<short>((builder, value) => builder.Node<Cast_short_To_long>((toLong) => {
+        new ValueHandler<short>(3, 3, (builder, value) => builder.Node<Cast_short_To_long>((toLong) => {
             toLong.Input.Target = value;
         })),
-        new ValueHandler<short2>(),
-        new ValueHandler<short3>(),
-        new ValueHandler<short4>(),
+        new ValueHandler<short2>(new(3, 4), 0),
+        new ValueHandler<short3>(new(3, 4, 5), 0),
+        new ValueHandler<short4>(new(3, 4, 5, 6), 0),
 
-        new ValueHandler<ushort>((builder, value) => builder.Node<Cast_ushort_To_long>((toLong) => {
+        new ValueHandler<ushort>(4, 4, (builder, value) => builder.Node<Cast_ushort_To_long>((toLong) => {
             toLong.Input.Target = value;
         })),
-        new ValueHandler<ushort2>(),
-        new ValueHandler<ushort3>(),
-        new ValueHandler<ushort4>(),
+        new ValueHandler<ushort2>(new(4, 5), 0),
+        new ValueHandler<ushort3>(new(4, 5, 6), 0),
+        new ValueHandler<ushort4>(new(4, 5, 6, 7), 0),
 
-        new ValueHandler<int>((builder, value) => builder.Node<Cast_int_To_long>((toLong) => {
+        new ValueHandler<int>(5, 5, (builder, value) => builder.Node<Cast_int_To_long>((toLong) => {
             toLong.Input.Target = value;
         })),
-        new ValueHandler<int2>(),
-        new ValueHandler<int3>(),
-        new ValueHandler<int4>(),
+        new ValueHandler<int2>(new(5, 6), 0),
+        new ValueHandler<int3>(new(5, 6, 7), 0),
+        new ValueHandler<int4>(new(5, 6, 7, 8), 0),
 
-        new ValueHandler<uint>((builder, value) => builder.Node<Cast_uint_To_long>((toLong) => {
+        new ValueHandler<uint>(6, 6, (builder, value) => builder.Node<Cast_uint_To_long>((toLong) => {
             toLong.Input.Target = value;
         })),
-        new ValueHandler<uint2>(),
-        new ValueHandler<uint3>(),
-        new ValueHandler<uint4>(),
+        new ValueHandler<uint2>(new(6, 7), 0),
+        new ValueHandler<uint3>(new(6, 7, 8), 0),
+        new ValueHandler<uint4>(new(6, 7, 8, 9), 0),
 
-        new ValueHandler<long>((builder, value) => value),
-        new ValueHandler<long2>(),
-        new ValueHandler<long3>(),
-        new ValueHandler<long4>(),
+        new ValueHandler<long>(7, 7, (builder, value) => value),
+        new ValueHandler<long2>(new(7, 8), 0),
+        new ValueHandler<long3>(new(7, 8, 9), 0),
+        new ValueHandler<long4>(new(7, 8, 9, 10), 0),
 
-        new ValueHandler<ulong>((builder, value) => builder.Node<ValueAdd<long>>((add) =>{
+        new ValueHandler<ulong>(8, 8, (builder, value) => builder.Node<ValueAdd<long>>((add) =>{
             add.A.Target = builder.Node<Cast_ulong_To_long>((toLong) => {
                 toLong.Input.Target = value;
             });
             add.B.Target = builder.ValueInput(long.MinValue);
         })),
-        new ValueHandler<ulong2>(),
-        new ValueHandler<ulong3>(),
-        new ValueHandler<ulong4>(),
+        new ValueHandler<ulong2>(new(8, 9), 0),
+        new ValueHandler<ulong3>(new(8, 9, 10), 0),
+        new ValueHandler<ulong4>(new(8, 9, 10, 11), 0),
 
-        new ValueHandler<float>((builder, value) => FloatBitsToOrderOffset(
+        new ValueHandler<float>(9, 99999, (builder, value) => FloatBitsToOrderOffset(
             builder,
             builder.Node<Cast_uint_To_ulong>((cast) => {
                 cast.Input.Target = builder.Node<FloatAsUInt>((asUnsigned) => asUnsigned.Value.Target = value);
             }),
             32
         )),
-        new ValueHandler<float2>(),
-        new ValueHandler<float3>(),
-        new ValueHandler<float4>(),
+        new ValueHandler<float2>(new(9, 10), 0),
+        new ValueHandler<float3>(new(9, 10, 11), 0),
+        new ValueHandler<float4>(new(9, 10, 11, 12), 0),
 
-        new ValueHandler<double>((builder, value) => FloatBitsToOrderOffset(
+        new ValueHandler<double>(10, 99999, (builder, value) => FloatBitsToOrderOffset(
             builder,
             builder.Node<DoubleAsULong>((asUnsigned) => asUnsigned.Value.Target = value),
             64
         )),
-        new ValueHandler<double2>(),
-        new ValueHandler<double3>(),
-        new ValueHandler<double4>(),
+        new ValueHandler<double2>(new(10, 11), 0),
+        new ValueHandler<double3>(new(10, 11, 12), 0),
+        new ValueHandler<double4>(new(10, 11, 12, 13), 0),
 
-        new ValueHandler<floatQ>(),
-        new ValueHandler<float2x2>(),
-        new ValueHandler<float3x3>(),
-        new ValueHandler<float4x4>(),
+        new ValueHandler<floatQ>(new(1, 0, 0, 0), 0),
+        new ValueHandler<float2x2>(new(1, 1, 0, 0), 0),
+        new ValueHandler<float3x3>(new(1, 1, 1, 0, 0, 0, 0, 0, 0), 0),
+        new ValueHandler<float4x4>(new(1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), 0),
 
-        new ValueHandler<doubleQ>(),
-        new ValueHandler<double2x2>(),
-        new ValueHandler<double3x3>(),
-        new ValueHandler<double4x4>(),
+        new ValueHandler<doubleQ>(new(2, 0, 0, 0), 0),
+        new ValueHandler<double2x2>(new(2, 2, 0, 0), 0),
+        new ValueHandler<double3x3>(new(2, 2, 2, 0, 0, 0, 0, 0, 0), 0),
+        new ValueHandler<double4x4>(new(2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), 0),
 
-        new ValueHandler<color>(),
-        new ValueHandler<color32>(),
-        new ValueHandler<colorX>(),
+        new ValueHandler<color>(new(1, 1, 1, 1), 0),
+        new ValueHandler<color32>(new(128, 128, 128, 128), 0),
+        new ValueHandler<colorX>(new(0.3f, 0.3f, 0.3f, 0.3f), 0),
 
-        new ValueHandler<char>((builder, value) => StringToOrderOffset(
-            builder,
-            builder.Node<CharToString>((cast) => { cast.Input.Target = value; }),
-            SORTING_ALPHABET
-        )),
-        new ObjectHandler<string>((builder, value) => StringToOrderOffset(builder, value, SORTING_ALPHABET)),
-        new ObjectHandler<Uri>((builder, value) => {
+        new ValueHandler<char>('T', 'T', (builder, value) => builder.Node<Cast_char_To_long>((cast) => { cast.Input.Target = value; })),
+        new ObjectHandler<string>("Test+", (((30L * 37 + 15) * 37 + 29) * 37 + 30) * 3512479453921, (builder, value) => StringToOrderOffset(builder, value, SORTING_ALPHABET)),
+        new ObjectHandler<Uri>(new("https://test.com"), ((((18L * 37 + 30) * 37 + 30) * 37 + 26) * 37 + 29) * 94931877133 + (((30L * 37 + 15) * 37 + 29) * 37 + 30), (builder, value) => {
             var objectValue = builder.ObjectCast<Uri, object>(value);
             var stringValue = builder.Node<ToString_object>((toString) => toString.Object.Target = objectValue);
             return StringToOrderOffset(builder, stringValue, SORTING_ALPHABET);
         }),
 
-        new ValueHandler<DateTime>((builder, value) => builder.Node<DateTimeTicks>((ticks) => {
+        new ValueHandler<DateTime>(DateTime.Parse("2026-01-01T00:00", CultureInfo.InvariantCulture), DateTime.Parse("2026-01-01T00:00", CultureInfo.InvariantCulture).Ticks, (builder, value) => builder.Node<DateTimeTicks>((ticks) => {
             ticks.DateTime.Target = value;
         })),
-        new ValueHandler<TimeSpan>((builder, value) => builder.Node<TimeSpanTicks>((ticks) => {
+        new ValueHandler<TimeSpan>(TimeSpan.FromMinutes(10), TimeSpan.FromMinutes(10).Ticks, (builder, value) => builder.Node<TimeSpanTicks>((ticks) => {
             ticks.TimeSpan.Target = value;
         })),
 
-        new ValueHandler<Half>((builder, value) => FloatBitsToOrderOffset(
+        new ValueHandler<Half>((Half)11, 99999, (builder, value) => FloatBitsToOrderOffset(
             builder,
             builder.Node<Cast_ushort_To_ulong>((cast) => {
                 cast.Input.Target = builder.Node<HalfAsUShort>((asUnsigned) => asUnsigned.Value.Target = value);
             }),
             16
         )),
-        new ValueHandler<decimal>((builder, value) => FloatBitsToOrderOffset(
+        new ValueHandler<decimal>(12, 99999, (builder, value) => FloatBitsToOrderOffset(
             builder,
             builder.Node<DoubleAsULong>((asUnsigned) => {
                 //approximate order with doubles
@@ -163,11 +159,11 @@ internal class HandlerDefinitions {
             64
         )),
 
-        new ValueHandler<Rect>(),
-        new ValueHandler<BoundingBox>(),
+        new ValueHandler<Rect>(new(4,4,4,4), 0),
+        new ValueHandler<BoundingBox>(new(new(3,3,3),new(3,3,3)), 0),
 
-        new ValueHandler<dummy>(),
-        new ValueHandler<RefID>(RefIDToOrderOffset)
+        new ValueHandler<dummy>(new(), 0),
+        new ValueHandler<RefID>(new(0xABC), 0xABCL + long.MinValue, RefIDToOrderOffset)
     ];
 
     private static INodeValueOutput<long> FloatBitsToOrderOffset(NodeBuilder builder, INodeValueOutput<ulong> rawBits, int rawBitCount) {
@@ -256,16 +252,18 @@ internal class HandlerDefinitions {
     }
 
     private static INodeValueOutput<long> RefIDToOrderOffset(NodeBuilder builder, INodeValueOutput<RefID> id) {
+        var formatProvider = builder.ObjectCast<CultureInfo, IFormatProvider>(builder.Node<InvariantCulture>((culture) => { }));
         var idAsUlong = builder.Node<Parse_Ulong>((parse) => {
             parse.Str.Target = builder.Node<ReplaceFirstSubstring>((replace) => {
                 replace.Str.Target = builder.Node<ToString_object>((toString) => {
                     toString.Object.Target = builder.Node<Box<RefID>>((box) => box.Input.Target = id);
+                    toString.FormatProvider.Target = formatProvider;
                 });
                 replace.SearchFor.Target = builder.ObjectInput("ID");
-                replace.ReplaceWith.Target = builder.ObjectInput("0x"); //hacky but should work: allows parsing RefIDs' hexadecimal id
+                replace.ReplaceWith.Target = builder.ObjectInput(""); //hacky but should work: allows parsing RefIDs' hexadecimal id
             });
             parse.NumberStyle.Target = builder.ValueInput(NumberStyles.HexNumber);
-            parse.FormatProvider.Target = builder.ObjectCast<CultureInfo, IFormatProvider>(builder.Node<InvariantCulture>((culture) => { }));
+            parse.FormatProvider.Target = formatProvider;
         });
         return builder.Node<ValueAdd<long>>((add) => {
             add.A.Target = builder.Node<Cast_ulong_To_long>((cast) => cast.Input.Target = idAsUlong.Value);

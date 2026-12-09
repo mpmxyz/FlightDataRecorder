@@ -1,6 +1,7 @@
 ﻿using Elements.Core;
 
 using FlightDataRecorder.ProtoFluxHelpers;
+using FlightDataRecorder.Tests;
 
 using FrooxEngine;
 using FrooxEngine.ProtoFlux;
@@ -63,6 +64,9 @@ internal class TypeHandler : BaseHandler<Type> {
         var isValidType = builder.Node<NotNull<Type>>((nullcheck) => nullcheck.Instance.Target = typedValue);
         var orderOffset = orderOffsetConverterGenerator?.Invoke(builder, typedValue) ?? builder.ValueInput(0L);
         return new(action, isValidType, orderOffset);
+    }
 
+    public override TestCase BuildTestCase(NodeBuilder builder) {
+        return new(builder.ObjectCast<Type, object>(builder.TypeInput(typeof(Slot))), 0);
     }
 }

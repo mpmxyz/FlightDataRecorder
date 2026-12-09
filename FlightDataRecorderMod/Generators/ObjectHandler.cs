@@ -1,21 +1,24 @@
 ﻿using Elements.Core;
 
 using FlightDataRecorder.ProtoFluxHelpers;
+using FlightDataRecorder.Tests;
 
 using FrooxEngine;
 using FrooxEngine.ProtoFlux;
 using FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes;
-using FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Actions;
 using FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.FrooxEngine.Slots;
 
 namespace FlightDataRecorder.Generators;
 internal class ObjectHandler<T> : BaseHandler<T> where T : class, IEquatable<T> {
+    private readonly T testValue;
+    private readonly long testOrderOffset;
     private readonly OrderOffsetConverterGenerator<INodeObjectOutput<T>>? orderOffsetConverterGenerator;
-    internal ObjectHandler(OrderOffsetConverterGenerator<INodeObjectOutput<T>>? orderOffsetConverterGenerator = null) {
+    internal ObjectHandler(T testValue, long testOrderOffset, OrderOffsetConverterGenerator<INodeObjectOutput<T>>? orderOffsetConverterGenerator = null) {
         if (!Coder<T>.IsEnginePrimitive) {
             throw new ArgumentException($"Invalid type argument: {typeof(T)}");
         }
-
+        this.testValue = testValue;
+        this.testOrderOffset = testOrderOffset;
         this.orderOffsetConverterGenerator = orderOffsetConverterGenerator;
     }
 
@@ -66,5 +69,9 @@ internal class ObjectHandler<T> : BaseHandler<T> where T : class, IEquatable<T> 
         var isValidType = builder.Node<NotNull<T>>((nullcheck) => nullcheck.Instance.Target = typedValue);
         var orderOffset = orderOffsetConverterGenerator?.Invoke(builder, typedValue) ?? builder.ValueInput(0L);
         return new(action, isValidType, orderOffset);
+    }
+
+    public override TestCase BuildTestCase(NodeBuilder builder) {
+        return new(builder.ObjectCast<T, object>(builder.ObjectInput(testValue)), testOrderOffset);
     }
 }
