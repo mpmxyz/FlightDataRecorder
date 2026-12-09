@@ -82,6 +82,6 @@ internal class ValueHandler<T> : BaseHandler<T> where T : unmanaged, IEquatable<
     }
 
     public override TestCase BuildTestCase(NodeBuilder builder) {
-        return new(builder.Box<T>(builder.ValueInput(testValue)), testOrderOffset);
+        return new(builder.Box(builder.ValueInput(testValue)), testOrderOffset);
     }
 }

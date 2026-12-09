@@ -38,16 +38,6 @@ public class FlightDataRecorder : ResoniteMod {
 
             slot.OpenInspectorForTarget();
         });
-        DevCreateNewForm.AddAction("FlightDataRecorder SDK", "Data Handlers Tests", (slot) => {
-            slot.Name = "Data Handler Tests";
-
-            var handlers = HandlerDefinitions.AllHandlers;
-            var builder = new TestBuilder(handlers);
-            builder.ReadNonExisting(slot);
-            builder.WriteReadCycle(slot);
-            
-            slot.OpenInspectorForTarget();
-        });
     }
 
 }
