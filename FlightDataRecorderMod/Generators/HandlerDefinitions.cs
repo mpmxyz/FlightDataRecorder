@@ -84,7 +84,7 @@ internal class HandlerDefinitions {
         new ValueHandler<long3>(new(7, 8, 9), 0),
         new ValueHandler<long4>(new(7, 8, 9, 10), 0),
 
-        new ValueHandler<ulong>(8, 8, (builder, value) => builder.Node<ValueAdd<long>>((add) =>{
+        new ValueHandler<ulong>(8, 8 + long.MinValue, (builder, value) => builder.Node<ValueAdd<long>>((add) =>{
             add.A.Target = builder.Node<Cast_ulong_To_long>((toLong) => {
                 toLong.Input.Target = value;
             });
@@ -94,7 +94,7 @@ internal class HandlerDefinitions {
         new ValueHandler<ulong3>(new(8, 9, 10), 0),
         new ValueHandler<ulong4>(new(8, 9, 10, 11), 0),
 
-        new ValueHandler<float>(9, 99999, (builder, value) => FloatBitsToOrderOffset(
+        new ValueHandler<float>(9, 99999/*TODO*/, (builder, value) => FloatBitsToOrderOffset(//TODO: losslessly convert to double first -> no shifting necessary
             builder,
             builder.Node<Cast_uint_To_ulong>((cast) => {
                 cast.Input.Target = builder.Node<FloatAsUInt>((asUnsigned) => asUnsigned.Value.Target = value);
@@ -105,7 +105,7 @@ internal class HandlerDefinitions {
         new ValueHandler<float3>(new(9, 10, 11), 0),
         new ValueHandler<float4>(new(9, 10, 11, 12), 0),
 
-        new ValueHandler<double>(10, 99999, (builder, value) => FloatBitsToOrderOffset(
+        new ValueHandler<double>(10, 99999/*TODO*/, (builder, value) => FloatBitsToOrderOffset(
             builder,
             builder.Node<DoubleAsULong>((asUnsigned) => asUnsigned.Value.Target = value),
             64
@@ -143,14 +143,14 @@ internal class HandlerDefinitions {
             ticks.TimeSpan.Target = value;
         })),
 
-        new ValueHandler<Half>((Half)11, 99999, (builder, value) => FloatBitsToOrderOffset(
+        new ValueHandler<Half>((Half)11, 99999/*TODO*/, (builder, value) => FloatBitsToOrderOffset(//TODO: convert to double first -> no shifting necessary
             builder,
             builder.Node<Cast_ushort_To_ulong>((cast) => {
                 cast.Input.Target = builder.Node<HalfAsUShort>((asUnsigned) => asUnsigned.Value.Target = value);
             }),
             16
         )),
-        new ValueHandler<decimal>(12, 99999, (builder, value) => FloatBitsToOrderOffset(
+        new ValueHandler<decimal>(12, 99999/*TODO*/, (builder, value) => FloatBitsToOrderOffset(
             builder,
             builder.Node<DoubleAsULong>((asUnsigned) => {
                 //approximate order with doubles
@@ -193,7 +193,7 @@ internal class HandlerDefinitions {
             add.A.Target = builder.Node<Cast_ulong_To_long>((cast) => {
                 cast.Input.Target = ulongOffset;
             });
-            add.B.Target = builder.ValueInput(long.MinValue);
+            add.B.Target = builder.ValueInput(long.MinValue); //TODO: This just toggles the first bit... -> could be combined with the xor mask (simplify after determining expected test result)
         });
     }
 
@@ -242,7 +242,7 @@ internal class HandlerDefinitions {
                     add.B.Target = nextOutput;
                 });
             } else {
-
+                output = nextOutput;
             }
         }
         return builder.Node<ValueAdd<long>>((add) => {
