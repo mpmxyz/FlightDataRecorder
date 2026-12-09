@@ -100,7 +100,7 @@ internal abstract class BaseHandler<T> : IHandler {
     protected static ISyncNodeOperation InjectOrderOffsetAssignment(NodeBuilder builder, ISyncNodeOperation? action, INodeObjectOutput<Slot> record, INodeObjectOutput<string> key, INodeValueOutput<long> orderOffset) {
         var isKeyOrderBy = builder.Node<ObjectEquals<string>>((equals) => {
             equals.A.Target = key;
-            equals.B.Target = builder.ObjectInput("OrderBy");
+            equals.B.Target = builder.ObjectInput("OrderOffset");
         });
         var setSlotOrderOffset = builder.Node<SetSlotOrderOffset>((setOrderOffset) => {
             setOrderOffset.Instance.Target = record;
