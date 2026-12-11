@@ -143,7 +143,9 @@ internal class ObjectContainerHandler : BaseHandler<object> {
         return new(action, isValidType, orderOffset);
     }
 
-    public override TestCase BuildTestCase(NodeBuilder builder) {
-        return new(builder.ObjectCast<CultureInfo, object>(builder.Node<CurrentCulture>(null)), 0);
+    public override IEnumerable<TestCase> BuildTestCases(NodeBuilder builder) {
+        return [new(builder.ObjectCast<CultureInfo, object>(builder.Node<CurrentCulture>(null)),
+                    builder.ValueInput(0L))
+        ];
     }
 }

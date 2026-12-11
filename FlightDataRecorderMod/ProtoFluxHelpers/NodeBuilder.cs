@@ -6,6 +6,7 @@ using FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Casts;
 using FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Collections;
 using FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.FrooxEngine.Elements;
 using FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.FrooxEngine.Variables;
+using FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.ParsingFormatting;
 
 namespace FlightDataRecorder.ProtoFluxHelpers;
 internal class NodeBuilder(Slot parent) {
@@ -228,6 +229,12 @@ internal class NodeBuilder(Slot parent) {
     internal INodeObjectOutput<object> Box<T>(INodeValueOutput<T> input) where T : unmanaged {
         return Node<Box<T>>((node) => {
             node.Input.Target = input;
+        });
+    }
+
+    internal INodeObjectOutput<string> ToString(INodeObjectOutput<object> input) {
+        return Node<ToString_object>((node) => {
+            node.Object.Target = input;
         });
     }
 

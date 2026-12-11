@@ -70,8 +70,10 @@ internal class ReferenceHandler<T> : BaseHandler<T> where T : class, IWorldEleme
         return new(action, isValidType, orderOffset);
     }
 
-    public override TestCase BuildTestCase(NodeBuilder builder) {
+    public override IEnumerable<TestCase> BuildTestCases(NodeBuilder builder) {
         //TODO: The order offset check is a bit flaky
-        return new(builder.ObjectCast<Slot, object>(builder.Node<RootSlot>((node) => { })), ((long)(ulong)builder.Parent.World.RootSlot.ReferenceID) + long.MinValue);
+        return [new(builder.ObjectCast<Slot, object>(builder.Node<RootSlot>((node) => { })),
+                    builder.ValueInput(((long)(ulong)builder.Parent.World.RootSlot.ReferenceID) + long.MinValue))
+        ];
     }
 }

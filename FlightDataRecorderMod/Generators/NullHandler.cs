@@ -23,7 +23,9 @@ internal class NullHandler : BaseHandler<object> {
         return new(null, isValidType, orderOffset);
     }
 
-    public override TestCase BuildTestCase(NodeBuilder builder) {
-        return new(builder.ObjectCast<string, object>(builder.ObjectInput<string>(null)), 0);
+    public override IEnumerable<TestCase> BuildTestCases(NodeBuilder builder) {
+        return [new(builder.ObjectCast<string, object>(builder.ObjectInput<string>(null)),
+                    builder.ValueInput(0L))
+        ];
     }
 }

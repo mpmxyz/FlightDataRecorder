@@ -71,7 +71,9 @@ internal class ObjectHandler<T> : BaseHandler<T> where T : class, IEquatable<T> 
         return new(action, isValidType, orderOffset);
     }
 
-    public override TestCase BuildTestCase(NodeBuilder builder) {
-        return new(builder.ObjectCast<T, object>(builder.ObjectInput(testValue)), testOrderOffset);
+    public override IEnumerable<TestCase> BuildTestCases(NodeBuilder builder) {
+        return [new(builder.ObjectCast<T, object>(builder.ObjectInput(testValue)),
+                    builder.ValueInput(testOrderOffset)
+        )];
     }
 }

@@ -94,18 +94,18 @@ internal class HandlerDefinitions {
         new ValueHandler<ulong3>(new(8, 9, 10), 0),
         new ValueHandler<ulong4>(new(8, 9, 10, 11), 0),
 
-        new ValueHandler<float>(9, 99999/*TODO*/, (builder, value) => FloatBitsToOrderOffset(//TODO: losslessly convert to double first -> no shifting necessary
+        new ValueHandler<float>([(9, 0x4022000000000000), (-9, 0x3FDDFFFFFFFFFFFF + long.MinValue)], (builder, value) => FloatBitsToOrderOffset(
             builder,
-            builder.Node<Cast_uint_To_ulong>((cast) => {
-                cast.Input.Target = builder.Node<FloatAsUInt>((asUnsigned) => asUnsigned.Value.Target = value);
+            builder.Node<DoubleAsULong>((asUnsigned) => {
+                asUnsigned.Value.Target = builder.Node<Cast_float_To_double>((cast) => {cast.Input.Target = value; });
             }),
-            32
+            64
         )),
         new ValueHandler<float2>(new(9, 10), 0),
         new ValueHandler<float3>(new(9, 10, 11), 0),
         new ValueHandler<float4>(new(9, 10, 11, 12), 0),
 
-        new ValueHandler<double>(10, 99999/*TODO*/, (builder, value) => FloatBitsToOrderOffset(
+        new ValueHandler<double>([(10, 0x4024000000000000), (-10, 0x3FDBFFFFFFFFFFFF + long.MinValue)], (builder, value) => FloatBitsToOrderOffset(
             builder,
             builder.Node<DoubleAsULong>((asUnsigned) => asUnsigned.Value.Target = value),
             64
@@ -129,8 +129,8 @@ internal class HandlerDefinitions {
         new ValueHandler<colorX>(new(0.3f, 0.3f, 0.3f, 0.3f), 0),
 
         new ValueHandler<char>('T', 'T', (builder, value) => builder.Node<Cast_char_To_long>((cast) => { cast.Input.Target = value; })),
-        new ObjectHandler<string>("Test+", (((30L * 37 + 15) * 37 + 29) * 37 + 30) * 3512479453921, (builder, value) => StringToOrderOffset(builder, value, SORTING_ALPHABET)),
-        new ObjectHandler<Uri>(new("https://test.com"), ((((18L * 37 + 30) * 37 + 30) * 37 + 26) * 37 + 29) * 94931877133 + (((30L * 37 + 15) * 37 + 29) * 37 + 30), (builder, value) => {
+        new ObjectHandler<string>("Test+", (((30L * 37 + 15) * 37 + 29) * 37 + 30) * 3512479453921 + long.MinValue, (builder, value) => StringToOrderOffset(builder, value, SORTING_ALPHABET)),
+        new ObjectHandler<Uri>(new("https://test.com"), ((((18L * 37 + 30) * 37 + 30) * 37 + 26) * 37 + 29) * 94931877133 + (((30L * 37 + 15) * 37 + 29) * 37 + 30) + long.MinValue, (builder, value) => {
             var objectValue = builder.ObjectCast<Uri, object>(value);
             var stringValue = builder.Node<ToString_object>((toString) => toString.Object.Target = objectValue);
             return StringToOrderOffset(builder, stringValue, SORTING_ALPHABET);
@@ -143,14 +143,15 @@ internal class HandlerDefinitions {
             ticks.TimeSpan.Target = value;
         })),
 
-        new ValueHandler<Half>((Half)11, 99999/*TODO*/, (builder, value) => FloatBitsToOrderOffset(//TODO: convert to double first -> no shifting necessary
+        new ValueHandler<Half>([((Half)11, 0x4980000000000000),(-(Half)11, 0x367FFFFFFFFFFFFF + long.MinValue)], (builder, value) => FloatBitsToOrderOffset(
             builder,
             builder.Node<Cast_ushort_To_ulong>((cast) => {
+                //cannot convert to double because there is no cast for that -> prevents unification of computations
                 cast.Input.Target = builder.Node<HalfAsUShort>((asUnsigned) => asUnsigned.Value.Target = value);
             }),
             16
         )),
-        new ValueHandler<decimal>(12, 99999/*TODO*/, (builder, value) => FloatBitsToOrderOffset(
+        new ValueHandler<decimal>(12, 0x4028000000000000, (builder, value) => FloatBitsToOrderOffset(
             builder,
             builder.Node<DoubleAsULong>((asUnsigned) => {
                 //approximate order with doubles
@@ -222,7 +223,7 @@ internal class HandlerDefinitions {
             }
             INodeValueOutput<long> nextOutput = builder.Node<Cast_int_To_long>((cast) => {
                 cast.Input.Target = builder.Node<ValueInc<int>>((inc) => {
-                    builder.Node<IndexOfValue<SyncArray<char>, char>>((indexOf) => {
+                    inc.N.Target = builder.Node<IndexOfValue<SyncArray<char>, char>>((indexOf) => {
                         indexOf.Collection.Target = alphabetReference;
                         indexOf.Value.Target = builder.Node<FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Strings.Characters.ToLower>((toLower) => {
                             toLower.Character.Target = builder.Node<GetCharacter>((getChar) => {

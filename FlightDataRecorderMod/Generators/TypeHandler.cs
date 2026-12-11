@@ -66,7 +66,9 @@ internal class TypeHandler : BaseHandler<Type> {
         return new(action, isValidType, orderOffset);
     }
 
-    public override TestCase BuildTestCase(NodeBuilder builder) {
-        return new(builder.ObjectCast<Type, object>(builder.TypeInput(typeof(Slot))), 0);
+    public override IEnumerable<TestCase> BuildTestCases(NodeBuilder builder) {
+        return [new(builder.ObjectCast<Type, object>(builder.TypeInput(typeof(Slot))),
+                    builder.ValueInput(0L))
+        ];
     }
 }

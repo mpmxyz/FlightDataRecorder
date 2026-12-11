@@ -138,14 +138,16 @@ internal abstract class BaseHandler<T> : IHandler {
 
     protected void BuildTests(Slot parent) {
         BuildProtoFluxMethod(parent, "RunTests", (builder) => {
-            var testCase = BuildTestCase(builder);
-            var statusSlot = builder.ReferenceInput(parent);
-            var statusPrefix = builder.Node<ConcatenateString>((concat) => {
-                concat.A.Target = builder.ObjectInput("Tests - ");
-                concat.B.Target = builder.Node<ToString_DateTime>((toString) => {
+            var testCases = BuildTestCases(builder);
+            var statusSlot = builder.ReferenceInput(parent.Parent);
+            var statusPrefix = builder.Node<ConcatenateMultiString>((concat) => {
+                concat.Inputs.Add(builder.ObjectInput($"{Name} - "));
+                concat.Inputs.Add(builder.Node<ToString_DateTime>((toString) => {
+                    toString.Format.Target = builder.ObjectInput("yyyy-MM-ddTHH:mm:ss.fff");
                     toString.V.Target = builder.Node<UtcNow>((now) => { });
                     toString.FormatProvider.Target = builder.ObjectCast<CultureInfo, IFormatProvider>(builder.Node<InvariantCulture>(iv => { }));
-                });
+                }));
+                concat.Inputs.Add(builder.ObjectInput($": "));
             });
             var setStatusFailed = builder.Node<SetSlotActiveSelf>((setActive) => {
                 setActive.Instance.Target = statusSlot;
@@ -155,21 +157,23 @@ internal abstract class BaseHandler<T> : IHandler {
                 setActive.Instance.Target = statusSlot;
                 setActive.Active.Target = builder.ValueInput(true);
             });
-            ISyncNodeOperation SetStatus(bool valid, string message) {
+            ISyncNodeOperation SetStatus(bool valid, params IEnumerable<INodeObjectOutput<string>> messageParts) {
                 return builder.Node<SetSlotName>((setName) => {
                     setName.Instance.Target = statusSlot;
-                    setName.Name.Target = builder.Node<ConcatenateString>((concat) => {
-                        concat.A.Target = statusPrefix;
-                        concat.B.Target = builder.ObjectInput($": {message}");
+                    setName.Name.Target = builder.Node<ConcatenateMultiString>((concat) => {
+                        concat.Inputs.Add(statusPrefix);
+                        foreach (var part in messageParts) {
+                            concat.Inputs.Add(part);
+                        }
                     });
                     setName.Next.Target = valid ? setStatusPassed : setStatusFailed;
                 });
             }
-            ISyncNodeOperation Fail(string message) {
-                return SetStatus(false, $"Failed - {message}");
+            ISyncNodeOperation Fail(string message, params IEnumerable<INodeObjectOutput<string>> messageParts) {
+                return SetStatus(false, [builder.ObjectInput($"Failed - {message}"), ..messageParts]);
             }
             ISyncNodeOperation Pass() {
-                return SetStatus(true, "Passed");
+                return SetStatus(true, builder.ObjectInput("Passed"));
             }
             var onReadCalled = builder.Node<StoredValue<bool>>((node) => { });
             var onReadValue = builder.Node<StoredObject<object>>((node) => { });
@@ -184,11 +188,17 @@ internal abstract class BaseHandler<T> : IHandler {
                     });
                 });
             });
-            ISyncNodeOperation ResetOnRead(ISyncNodeOperation next) {
+            var record = builder.DynamicObjectInput<Slot>("Record").Value;
+            var initialOffset = builder.ValueInput(-99999L);
+            ISyncNodeOperation Reset(ISyncNodeOperation next) {
                 return builder.Node<ValueWrite<bool>>((writeCalled) => {
                     writeCalled.Variable.Target = onReadCalled;
                     writeCalled.Value.Target = builder.ValueInput(false);
-                    writeCalled.OnWritten.Target = next;
+                    writeCalled.OnWritten.Target = builder.Node<SetSlotOrderOffset>((setOrderOffset) => {
+                        setOrderOffset.Instance.Target = record;
+                        setOrderOffset.OrderOffset.Target = initialOffset;
+                        setOrderOffset.Next.Target = next;
+                    });
                 });
             }
             ISyncNodeOperation Read(ISyncNodeOperation next) {
@@ -205,11 +215,11 @@ internal abstract class BaseHandler<T> : IHandler {
                     );
                 });
             }
-            ISyncNodeOperation Write(ISyncNodeOperation next) {
+            ISyncNodeOperation Write(INodeObjectOutput<object> value, ISyncNodeOperation next) {
                 return builder.Node<DynamicImpulseTriggerWithObject<object>>((call) => {
                     call.TargetHierarchy.Target = builder.DynamicObjectInput<Slot>("Handler/WriteValue").Value;
                     call.Tag.Target = builder.ObjectInput("WriteValue");
-                    call.Value.Target = testCase.Value;
+                    call.Value.Target = value;
                     call.Next.Target = builder.If(
                         builder.Node<ValueNotEquals<int>>((notEquals) => {
                             notEquals.A.Target = call.TriggeredCount;
@@ -229,18 +239,12 @@ internal abstract class BaseHandler<T> : IHandler {
                     write.OnFailed.Target = keyWriteFailure;
                 });
             }
-            const long INITIAL_OFFSET = -99999L;
             var runTestReceiver = builder.Node<DynamicImpulseReceiver>((receiver) => {
-                var record = builder.DynamicObjectInput<Slot>("Record").Value;
                 builder.SetGlobalValue(receiver.Tag, "RunTests");
                 ISyncNodeOperation PrepareStep(ISyncNodeOperation next) {
                     return builder.Node<Sequence>((steps) => {
                         steps.Calls.Add(Fail("Unknown error"));
-                        steps.Calls.Add(builder.Node<SetSlotOrderOffset>((setOrderOffset) => {
-                            setOrderOffset.Instance.Target = record;
-                            setOrderOffset.OrderOffset.Target = builder.ValueInput(INITIAL_OFFSET);
-                            setOrderOffset.Next.Target = next;
-                        }));
+                        steps.Calls.Add(next);
                     });
                 }
                 ISyncNodeOperation AssertNoValue(ISyncNodeOperation next) {
@@ -250,13 +254,13 @@ internal abstract class BaseHandler<T> : IHandler {
                         onFalse: next
                     );
                 }
-                ISyncNodeOperation AssertValue(ISyncNodeOperation next) {
+                ISyncNodeOperation AssertValue(INodeObjectOutput<object> value, ISyncNodeOperation next) {
                     return builder.If(
                         onReadCalled,
                         onTrue: builder.If(
                             builder.Node<ObjectEquals<object>>((equals) => {
                                 equals.A.Target = onReadValue;
-                                equals.B.Target = testCase.Value;
+                                equals.B.Target = value;
                             }),
                             next,
                             Fail($"Unexpected value returned via {onReadReceiver.Tag.Value}")
@@ -265,38 +269,44 @@ internal abstract class BaseHandler<T> : IHandler {
                     );
                 }
                 ISyncNodeOperation ReadNothingStep(ISyncNodeOperation next) {
-                    return ResetOnRead(SetKey("Nothing", Read(AssertNoValue(next))));
+                    return Reset(SetKey("Nothing", Read(AssertNoValue(next))));
                 }
-                ISyncNodeOperation WriteReadStep(string key, ISyncNodeOperation next) {
-                    return ResetOnRead(SetKey(key, Write(Read(AssertValue(next)))));
+                ISyncNodeOperation WriteReadStep(string key, INodeObjectOutput<object> value, ISyncNodeOperation next) {
+                    return Reset(SetKey(key, Write(value, Read(AssertValue(value, next)))));
                 }
-                ISyncNodeOperation AssertOrderOffset(long expectedOffset, string expectation, ISyncNodeOperation next) {
+                ISyncNodeOperation AssertOrderOffset(INodeValueOutput<long> expectedOffset, IEnumerable<INodeObjectOutput<string>> message, ISyncNodeOperation next) {
                     return builder.If(
                         builder.Node<ValueEquals<long>>((equals) => {
                             equals.A.Target = builder.Node<GetSlotOrderOffset>((getOffset) => getOffset.Instance.Target = record);
-                            equals.B.Target = builder.ValueInput(expectedOffset);
+                            equals.B.Target = expectedOffset;
                         }),
                         onTrue: next,
-                        onFalse: Fail($"Expectation OrderOffset={expectedOffset} failed")
+                        onFalse: Fail("OrderOffset ", message)
+                    );
+                }
+                var actionAfterReadNothing = Pass();
+                foreach (var testCase in testCases) {
+                    actionAfterReadNothing = WriteReadStep(
+                        "Test",
+                        testCase.Value,
+                        next: AssertOrderOffset(
+                            initialOffset,
+                            [builder.ObjectInput("has been changed with key != \"OrderOffset\"")],
+                            next: WriteReadStep(
+                                "OrderOffset",
+                                testCase.Value,
+                                next: AssertOrderOffset(
+                                    testCase.OrderOffset,
+                                    [builder.ObjectInput("has not been set to "), builder.ToString(builder.Box(testCase.OrderOffset))],
+                                    actionAfterReadNothing
+                                )
+                            )
+                        )
                     );
                 }
                 receiver.OnTriggered.Target = PrepareStep(
                     next: ReadNothingStep(
-                        next: WriteReadStep(
-                            "Test",
-                            next: AssertOrderOffset(
-                                INITIAL_OFFSET,
-                                "OrderOffset has been changed with key != \"OrderOffset\"",
-                                next: WriteReadStep(
-                                    "OrderOffset",
-                                    AssertOrderOffset(
-                                        testCase.OrderOffset,
-                                        $"OrderOffset has not been set to {testCase.OrderOffset}",
-                                        Pass()
-                                    )
-                                )
-                            )
-                        )
+                        next: actionAfterReadNothing
                     )
                 );
             });
@@ -304,5 +314,5 @@ internal abstract class BaseHandler<T> : IHandler {
         });
     }
 
-    public abstract TestCase BuildTestCase(NodeBuilder builder);
+    public abstract IEnumerable<TestCase> BuildTestCases(NodeBuilder builder);
 }
