@@ -22,6 +22,7 @@ _Not used_
 
 |Name|Type|Access|Description|
 |-|-|-|-|
+|Table|`Slot`|Read only|the root of the `Table` instance|
 |Records|`Slot`|Read only|contains instances of [`Record`](../../Records/Templates/Record.md) that each represent a log event|
 |Metadata|`Slot`|Read only|a single [`Metadata`](Metadata.md) instance that is used to store application-specific data about the table (i.e. information mapping columns to bones)|
 
