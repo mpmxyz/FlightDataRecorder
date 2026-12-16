@@ -8,7 +8,7 @@ TODO: create handlers for (synced/local) dynamic variables?
 
 |Value|Description|
 |-|-|
-|T|for values of type `T`|
+|_T_|for values of type `T`|
 |Type|for type values|
 |IWorldElement|for references (implementing `IWorldElement`)|
 |ObjectContainer|for anything else (limitations: heavy-weight, non-networked and non-persistent)|
