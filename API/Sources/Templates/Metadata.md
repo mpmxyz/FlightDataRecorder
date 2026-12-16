@@ -15,11 +15,11 @@ This is an extension to [`Table`](../../Tables/Templates/Table.md)'s [`Metadata`
 |RateLimiter.IsShared|`IField<bool>`|Read only|property of `RateLimiter.IsShared:bool`|
 |MaxRecordCount|`int`|Read/Write|TODO: outsource to `OnRecordAdded` handler?|
 |MaxRecordCount|`IField<int>`|Read only|property of `MaxRecordCount:int`|
-|CoreDataSources|`Slot`|Read only|contains instances of [`DataSourceReference`](DataSourceReference.md), [`DataSource`](EventSource.md)s that are read even if the event source is a data source and "only value changes" are recorded (TODO: define option)|
-|ExternalDataSources|`Slot`|Read only|contains instances of [`DataSourceReference`](DataSourceReference.md), [`DataSource`](EventSource.md)s that are read except if the event source is a data source and "only value changes" are recorded (TODO: define option)|
-|AllDataSources|`SyncRefDictionary<string,Slot>`|Read only, Collection: Read/Write|[`Key`](../../Records/Values/Key.md) -> [`DataSource`](DataSource.md), locally(?) curated [index](TODO) of `CoreDataSources:Slot` and `ExternalDataSources:Slot`, may be used in [`EventLink`](EventLink.md)|
-|EventLinks|`Slot`|Read only|contains instances of [`EventLinkReference`](EventLinkReference.md)|
-|KnownColumns|`Slot`||post MVP: contains instances of [`KnownColumn`](TODO)|
+|DataSources|`Slot`|Read only|contains instances of [`DataSourceReference`](../../Tables/Templates/DataSourceReference.md), [`DataSource`](EventSource.md)s linked with this table (used to build all event link's data source dictionary)|
+|DataSources|`SyncRefDictionary<string,Slot>`|post MVP: Read only, Collection: Read/Write|[`Key`](../../Records/Values/Key.md) -> [`DataSource`](DataSource.md), locally(?) curated [index](TODO) of `DataSources:Slot`, may be used in [`EventLink`](EventLink.md)|
+|EventLinks|`Slot`|Read only|contains instances of [`EventLinkReference`](../../Tables/Templates/EventLinkReference.md)|
+|(KnownColumns)|`Slot`||post MVP: contains instances of [`KnownColumn`](TODO)|
 
 TODO:
 - record initial value of linked data sources (post MVP)
+- design upgrade procedure
