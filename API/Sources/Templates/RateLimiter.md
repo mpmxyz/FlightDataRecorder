@@ -19,5 +19,5 @@ The reaction to exceeding rate limits is described in the documentation of [limi
 |LimitCount|`IField<int>`|Read only|reference to property of `LimitCount:int`|
 |LimitInterval|`double`|Read/Write|>=0, length of an interval in seconds, 0=limit is valid per update cycle|
 |LimitInterval|`IField<double>`|Read only|reference to property of `LimitInterval:double`|
-|LastCheck.Count|`int`|Read/Write|usage of the current/previous interval, `ValueCopy` with `WriteBack=true` to make local per user, `DynamicValueVariableReset` on load/duplicate/paste to `0`|
+|LastCheck.UsageCount|`int`|Read/Write|usage of the current/previous interval, `ValueCopy` with `WriteBack=true` to make local per user, `DynamicValueVariableReset` on load/duplicate/paste to `0`|
 |LastCheck.WorldTime|`double`|Read/Write|last world time the check was done, `ValueCopy` with `WriteBack=true` to make local per user, `DynamicValueVariableReset` on load/duplicate/paste to `-1`|
