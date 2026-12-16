@@ -20,6 +20,7 @@ Specific implementations are:
 |Name|Type|Access|Description|
 |-|-|-|-|
 |Name|`string`|Read/Write|user-defined name|
+|Name|`IField<string>`|Read/Write|reference to `Name:string`|
 
 ### Dynamic Impulses
 
