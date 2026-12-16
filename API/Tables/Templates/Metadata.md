@@ -1,5 +1,10 @@
 # `Slot`
 
+TODO: Tables are now built on top of the definitions of sources. -> source metadata is maintained by the linking/unlinking operations of this module
+TODO: move metadata info to the proper places, move this generic info up
+TODO: move linking/unlinking into a separate module
+TODO: think about generalizing metadata property creation (add templates with field references plus create-if-missing logic to type handlers?)
+
 Metadata is information that is not part of the actual data but can be associated with it.
 
 Examples include:
@@ -39,3 +44,10 @@ There are multiple dimensions to choose from:
   - If the attached values should be discoverable consider maintaining them in a [`Record`](../../Records/Templates/Record.md)!
 - writable by everyone or only `World/AuthorityUser ?? HostUser`
 
+The following variables are always present:
+|Name|Type|Access|Description|
+|-|-|-|-|
+|Table|`Slot`|Read only|[`Table`](Table.md) this `Metadata` instance belongs to|
+|Metadata|`Slot`|Read only|the root of the `Metadata` instance|
+
+TODO: change token to efficiently trigger updates on authority user
