@@ -26,3 +26,5 @@ TODO: implement a "manager" setup
 
 
 TODO: include data sources for world time, UTC, User etc. -> test if including them in same node group improves performance by skipping a few computations (Skipping may need to check that link API is API where the source is implemented.)
+
+TODO: keep internal list of tables for idempotent host actions, cleanup and observability-based actions, take care of dynvars not being linked when freshly created and impulse fired by SlotChildrenEvents

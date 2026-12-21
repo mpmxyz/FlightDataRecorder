@@ -15,8 +15,9 @@ This is an extension to [`Table`](../../Tables/Templates/Table.md)'s [`Metadata`
 |RateLimiter.IsShared|`IField<bool>`|Read only|property of `RateLimiter.IsShared:bool`|
 |MaxRecordCount|`int`|Read/Write|TODO: outsource to `OnRecordAdded` handler?|
 |MaxRecordCount|`IField<int>`|Read only|property of `MaxRecordCount:int`|
+|SparseEventTypes|`SyncFieldDictionary<string,bool>` ([`EventType`](../../Sources/Values/EventType.md) -> `bool`)|Read only, Collection: Read/Write|a value of true enables sparse recording mode for the given event type which will only record core data sources and the event source's data if it also is a data source|
 |DataSources|`Slot`|Read only|contains instances of [`DataSourceReference`](../../Tables/Templates/DataSourceReference.md), [`DataSource`](EventSource.md)s linked with this table (used to build all event link's data source dictionary)|
-|DataSources|`SyncRefDictionary<string,Slot>`|post MVP: Read only, Collection: Read/Write|[`Key`](../../Records/Values/Key.md) -> [`DataSource`](DataSource.md), locally(?) curated [index](TODO) of `DataSources:Slot`, may be used in [`EventLink`](EventLink.md)|
+|(DataSources)|`SyncRefDictionary<string,Slot>`|post MVP: Read only, Collection: Read/Write|[`Key`](../../Records/Values/Key.md) -> [`DataSource`](DataSource.md), locally(?) curated [index](TODO) of `DataSources:Slot`, may be used in [`EventLink`](EventLink.md)|
 |EventLinks|`Slot`|Read only|contains instances of [`EventLinkReference`](../../Tables/Templates/EventLinkReference.md)|
 |(KnownColumns)|`Slot`||post MVP: contains instances of [`KnownColumn`](TODO)|
 
