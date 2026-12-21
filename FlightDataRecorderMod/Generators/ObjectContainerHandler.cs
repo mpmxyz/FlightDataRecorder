@@ -32,7 +32,7 @@ internal class ObjectContainerHandler : BaseHandler<object> {
         var valueStore = builder.Node<StoredObject<object>>((node) => { node.Slot.Name = "Value"; });
         builder.Node<DynamicImpulseReceiverWithObject<object>>((writeValueReceiver) => {
             builder.SetGlobalValue(writeValueReceiver.Tag, "WriteValue");
-            builder.Node<ObjectWrite<object>>((valueWrite) => {
+            writeValueReceiver.OnTriggered.Target = builder.Node<ObjectWrite<object>>((valueWrite) => {
                 valueWrite.Variable.Target = valueStore;
                 valueWrite.Value.Target = writeValueReceiver.Value;
                 valueWrite.OnWritten.Target = builder.Node<ValueWrite<bool>>((valueWrite) => {
@@ -87,7 +87,7 @@ internal class ObjectContainerHandler : BaseHandler<object> {
         var containerParent = builder.ReadDynamicObject<Slot>(record, "Containers");
         var parentIsAvailable = builder.ElementExists(containerParent.Value);
         var container = builder.GetReferenceWithObjectKey(containers.Value, key);
-        var containerExists = builder.ElementExists(containerParent.Value);
+        var containerExists = builder.ElementExists(container);
 
         var writeToContainer = builder.Node<DynamicImpulseTriggerWithObject<object>>((trigger) => {
             trigger.Tag.Target = builder.ObjectInput("WriteValue");

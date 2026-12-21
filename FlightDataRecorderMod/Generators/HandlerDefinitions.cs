@@ -23,6 +23,8 @@ namespace FlightDataRecorder.Generators;
 internal class HandlerDefinitions {
     private const string SORTING_ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyz";
     public static IEnumerable<IHandler> AllHandlers => [
+        new NullHandler(),
+        new ObjectContainerHandler(),
         new TypeHandler(),
         new ReferenceHandler<IWorldElement>((builder, value) => {
             return RefIDToOrderOffset(builder, builder.Node<ReferenceID>((getRefID) => getRefID.Element.Target = value));

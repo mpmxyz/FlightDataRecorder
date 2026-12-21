@@ -8,12 +8,13 @@ using FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes;
 namespace FlightDataRecorder.Generators;
 internal class NullHandler : BaseHandler<object> {
     public override string Name => "Null";
+    public override bool HasConditionalRead => false;
 
     protected override Slot? BuildTemplate(Slot templates) {
         return null;
     }
     protected override ReadValueElements BuildReadValueCore(NodeBuilder builder, INodeObjectOutput<Slot> record, INodeObjectOutput<string> key, INodeObjectOutput<Slot> callback) {
-        //no input value -> sends null
+        //no input value -> always sends null
         return new(null, null, null);
     }
 
@@ -25,7 +26,7 @@ internal class NullHandler : BaseHandler<object> {
 
     public override IEnumerable<TestCase> BuildTestCases(NodeBuilder builder) {
         return [new(builder.ObjectCast<string, object>(builder.ObjectInput<string>(null)),
-                    builder.ValueInput(0L))
+                    builder.ValueInput(long.MinValue))
         ];
     }
 }

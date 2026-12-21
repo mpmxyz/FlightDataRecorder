@@ -19,6 +19,7 @@ using FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Utility;
 namespace FlightDataRecorder.Generators;
 internal abstract class BaseHandler<T> : IHandler {
     public virtual string Name => typeof(T).GetNiceName();
+    public virtual bool HasConditionalRead => true;
 
     public Slot Build(Slot parent) {
         var handlerSlot = parent.AddSlot(Name);
@@ -69,8 +70,8 @@ internal abstract class BaseHandler<T> : IHandler {
                         onTrue: builder.OnError("ReadValue: No receiver found")
                     );
                 });
-                receiver.OnTriggered.Target = elements.Exists != null ? builder.If(
-                    elements.Exists,
+                receiver.OnTriggered.Target = HasConditionalRead ? builder.If(
+                    elements.Exists ?? throw new InvalidOperationException("HasConditionalRead is true but there is no way to check if a key is set."),
                     onTrue: action
                 ) : action;
             }).Slot;
@@ -250,7 +251,7 @@ internal abstract class BaseHandler<T> : IHandler {
                 ISyncNodeOperation AssertNoValue(ISyncNodeOperation next) {
                     return builder.If(
                         onReadCalled,
-                        onTrue: Fail($"Unexpected call to {onReadReceiver.Tag.Value}"),
+                        onTrue: Fail($"Unexpected call to {onReadReceiver.Tag.Target.Value}"),
                         onFalse: next
                     );
                 }
@@ -263,13 +264,13 @@ internal abstract class BaseHandler<T> : IHandler {
                                 equals.B.Target = value;
                             }),
                             next,
-                            Fail($"Unexpected value returned via {onReadReceiver.Tag.Value}")
+                            Fail($"Unexpected value returned via {onReadReceiver.Tag.Target.Value}")
                         ),
-                        onFalse: Fail($"Missing call to {onReadReceiver.Tag.Value}")
+                        onFalse: Fail($"Missing call to {onReadReceiver.Tag.Target.Value}")
                     );
                 }
                 ISyncNodeOperation ReadNothingStep(ISyncNodeOperation next) {
-                    return Reset(SetKey("Nothing", Read(AssertNoValue(next))));
+                    return HasConditionalRead ? Reset(SetKey("Nothing", Read(AssertNoValue(next)))) : next;
                 }
                 ISyncNodeOperation WriteReadStep(string key, INodeObjectOutput<object> value, ISyncNodeOperation next) {
                     return Reset(SetKey(key, Write(value, Read(AssertValue(value, next)))));
